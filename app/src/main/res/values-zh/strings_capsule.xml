@@ -25,8 +25,8 @@
     <string name="capsule_expand">展开看这件事</string>
     <string name="capsule_swap_side">移到屏幕另一边</string>
     <string name="capsule_desc_needs">%1$s，点开处理</string>
-    <string name="capsule_desc_running">Mika 在干活：%1$s，点开看详情</string>
-    <string name="capsule_desc_other">Mika %1$s，点开看详情</string>
+    <string name="capsule_desc_running">Orion 在干活：%1$s，点开看详情</string>
+    <string name="capsule_desc_other">Orion %1$s，点开看详情</string>
     <string name="capsule_then_tap_right">弄好后点右边</string>
     <string name="capsule_need_of_total">%1$d 件要你处理 · 共 %2$d 件</string>
     <string name="capsule_of_total">%1$s · 共 %2$d 件</string>

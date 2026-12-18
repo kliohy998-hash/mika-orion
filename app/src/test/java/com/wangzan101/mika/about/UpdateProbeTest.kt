@@ -159,7 +159,7 @@ class UpdateProbeTest {
         }
         val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, emptyList(), "Mika/test")
         assertEquals("0.5.0", found?.version)
-        assertEquals(releases.trimEnd('/') + "/download/v0.5.0/Mika-v0.5.0.apk", found?.apkUrl)
+        assertEquals(releases.trimEnd('/') + "/download/v0.5.0/Orion-v0.5.0.apk", found?.apkUrl)
         assertNull(found?.apkDigest)
     }
 

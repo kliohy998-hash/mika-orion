@@ -187,7 +187,7 @@ class PersonaStoreTest {
     @Test fun defaultNicknameChangesNothing() {
         val dir = tmp.newFolder("p")
         val s = store(dir)
-        s.editActive("我的风格") { it.copy(nickname = " Mika ") }.getOrThrow()
+        s.editActive("我的风格") { it.copy(nickname = " Orion ") }.getOrThrow()
         assertTrue(s.personas.value.isEmpty())
         File(dir, "personas.json").writeText("""{"version":1,"personas":[{"id":"a","name":"A","prompt":"x"}]}""")
         assertEquals("Orion", store(dir).get("a")?.assistant)

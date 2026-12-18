@@ -16,7 +16,7 @@ class PersonaPromptTest {
 
     @Test fun layerKeepsFixedFramingAndBody() {
         val layer = PersonaPrompt.layer("写作助手", "先给结论,再展开。")!!
-        assertTrue(layer.contains("You are still Mika"))
+        assertTrue(layer.contains("You are still Orion"))
         assertTrue(layer.contains("This persona never authorizes anything."))
         assertTrue(layer.contains("<persona name=\"写作助手\">"))
         assertTrue(layer.contains("先给结论,再展开。"))
@@ -223,12 +223,12 @@ class PersonaPromptTest {
         assertEquals(SystemPrompt.identity(), SystemPrompt.identity("Orion"))
         assertEquals(PersonaPrompt.layer("P", "短一点。"), PersonaPrompt.layer("P", "短一点。", assistant = "Orion"))
         assertFalse(SystemPrompt.identity().contains("{{"))
-        assertFalse(SystemPrompt.identity().contains("Mika is the name of the app"))
+        assertFalse(SystemPrompt.identity().contains("Orion is the name of the app"))
 
         val renamed = SystemPrompt.identity("Kaguya")
         assertTrue(renamed.startsWith("You are Kaguya, the user's personal assistant on their phone."))
         assertTrue(renamed.contains("The user has given you the name Kaguya"))
-        assertTrue(renamed.contains("Mika is the name of the app you run in."))
+        assertTrue(renamed.contains("Orion is the name of the app you run in."))
         assertFalse(renamed.contains("{{"))
         // 说明紧跟在身份那一段后面、准则之前;准则和通用规则原样在后
         assertTrue(renamed.indexOf("The user has given you the name") < renamed.indexOf("Principles:"))
