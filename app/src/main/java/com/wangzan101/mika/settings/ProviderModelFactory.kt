@@ -40,11 +40,51 @@ fun ProviderStore.configFor(role: ModelRole): ProviderConfig? = configFor(role, 
 internal fun ProviderStore.configFor(role: ModelRole, choices: RoleChoices): ProviderConfig? {
     // 组按「排在最前的启用成员」给界面一个代表;真正的路由在 primaryModelFor 里按成员走
     val id = choices.resolveConfig(role)
-        ?: choices.resolveGroup(role)?.let(::group)?.enabledMembers?.firstOrNull()?.configId ?: return null
+        ?: choices.resolveGroup(role)?.let(::group)?.enabledMembers?.firstOrNull()?.configId
+    if (id == null) {
+        // Orion: 主模型(以及跟随主模型的轻量/看图)一个都没选过时,走第一家已连接服务商的
+        // 默认模型([defaultMainConfig]),只填了 Key 也能聊;没有默认的服务商照旧返回 null。
+        // 这只是解析时的退路,不改写 [RoleChoices] 里用户明说的选择。
+        val followsMain = role == ModelRole.Main || choices.get(role) == RoleChoice.SameAsMain
+        if (!followsMain) return null
+        val fallback = defaultMainConfig() ?: return null
+        val fallbackVisionConfigId = choices.resolveConfig(ModelRole.Vision)
+        return fallback.withEffectiveVision(provider(fallback.providerId), fallbackVisionConfigId,
+            forceVision = role == ModelRole.Vision)
+    }
     val cfg = configById(id) ?: return null
     val visionConfigId = choices.resolveConfig(ModelRole.Vision)
     return cfg.withEffectiveVision(provider(cfg.providerId), visionConfigId,
         forceVision = role == ModelRole.Vision && visionConfigId != null)
+}
+
+/**
+ * Orion: 没有任何用途选过主模型时,第一家已连接、且有默认模型的服务商的默认配置。
+ * 默认模型取服务商存下的 [Provider.defaultModel](预设在内置资料里的默认,或用户手填的覆盖值);
+ * 这家列过模型、而默认不在列表里时,改从列表里按自家模型词选第一个能当主模型的。
+ * 账号登录的那几家(地址和模型由登录托管)不参与。合成的配置只用来建这一次调用的模型,
+ * 不进 [configs]、不写文件;它的 Key 仍按 [ProviderConfig.providerId] 从服务商取。
+ */
+internal fun ProviderStore.defaultMainConfig(): ProviderConfig? {
+    for (p in _providers.value) {
+        if (p.kind == ProviderConfig.Kind.ChatGpt || p.kind == ProviderConfig.Kind.Xai || p.signIn != null) continue
+        val derived = p.defaultModel ?: ProviderPresets.defaultModelFor(p.baseUrl) ?: continue
+        val chosen = if (!p.models.isNullOrEmpty() && p.models.none { it.id == derived }) {
+            val tokens = ModelOptions.familyOf(p.baseUrl)
+            ModelOptions.candidates(ModelOptions.ofProvider(p, _configs.value), tokens)
+                .firstOrNull { modelId -> tokens.any { token -> modelId.contains(token, ignoreCase = true) } }
+        } else derived
+        if (chosen.isNullOrBlank()) continue
+        val baseCaps = ModelOptions.baseOf(p)
+        val listedModel = p.models?.firstOrNull { it.id == chosen }?.let { ModelFacts.fill(p.baseUrl, it) }
+            ?: ModelFacts.listed(p.baseUrl)?.firstOrNull { it.id == chosen }
+        val caps = listedModel?.let { ModelOptions.merge(listOf(it), baseCaps).firstOrNull()?.capabilities } ?: baseCaps
+        return ProviderConfig(
+            id = "orion-default:${p.id}", kind = p.kind, baseUrl = p.baseUrl, model = chosen,
+            capabilities = caps.copy(toolCalls = true), name = p.name, providerId = p.id,
+        )
+    }
+    return null
 }
 
 /** 一个覆盖此刻是否仍能当主模型；失效覆盖保留在对话旁文件里，仅解析时退回全局。 */

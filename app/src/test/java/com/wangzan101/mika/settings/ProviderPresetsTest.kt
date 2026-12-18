@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.core.model.ModelFacts
 import com.wangzan101.mika.i18n.ChineseTexts
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.settings.ui.models.AddForm
@@ -139,6 +140,41 @@ class ProviderPresetsTest {
 
         assertEquals(cf, ProviderPresets.forBaseUrl("https://api.cloudflare.com/client/v4/accounts/test_account_id_123/ai/v1"))
         assertEquals(cf, ProviderPresets.forHost("https://api.cloudflare.com/client/v4/accounts/test_account_id_123/ai/v1"))
+    }
+
+    /** Orion: 有自家模型资料的预设能按地址给出默认主模型,纯填 Key 也能测/存;聚合类、没有资料的地址没有默认,不编造。 */
+    @Test fun presetDefaultModelComesFromBundledCatalogOrIsNull() {
+        val deepseek = ProviderPresets.defaultModelFor("https://api.deepseek.com")
+        assertNotNull(deepseek)
+        assertTrue(deepseek!!.startsWith("deepseek"))
+        assertTrue(ModelFacts.listed("https://api.deepseek.com")!!.any { it.id == deepseek })
+        val openAi = ProviderPresets.defaultModelFor("https://api.openai.com/v1")
+        assertNotNull(openAi)
+        assertTrue(ModelFacts.listed("https://api.openai.com/v1")!!.any { it.id == openAi })
+        for (url in listOf(
+            "https://openrouter.ai/api/v1",
+            "https://api.siliconflow.cn/v1",
+            "https://api.groq.com/openai/v1",
+            "https://qianfan.baidubce.com/v2",
+            "https://ark.cn-beijing.volces.com/api/coding/v3",
+            "https://ark.cn-beijing.volces.com/api/plan/v3",
+            "https://tokenhub.tencentmaas.com/v1",
+            "http://127.0.0.1:11434/v1",
+            "https://models.example.com/v1",
+        )) {
+            assertNull(url, ProviderPresets.defaultModelFor(url))
+        }
+    }
+
+    /** Orion: 没列出模型、手里也没填模型名时,有默认模型的预设剩填好 Key 就能测试;没有默认的照旧要手填。 */
+    @Test fun addFormWithoutTypedModelCanTestWhenPresetHasDefault() {
+        val deepseek = AddForm.of(preset("DeepSeek")).copy(apiKey = "sk-test", noList = true)
+        assertEquals("", deepseek.typedModel)
+        assertNotNull(deepseek.defaultModel)
+        assertTrue(deepseek.canTest)
+        val openRouter = AddForm.of(preset("OpenRouter")).copy(apiKey = "sk-test", noList = true)
+        assertNull(openRouter.defaultModel)
+        assertFalse(openRouter.canTest)
     }
 
     @Test fun forBaseUrlNormalizesHostCaseAndDefaultPortAndRejectsQueryOrFragment() {

@@ -84,8 +84,6 @@ import com.wangzan101.mika.telegram.ui.TelegramSettingsScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.wangzan101.mika.about.ui.AboutCopy
-import com.wangzan101.mika.about.ui.TrailingValue
 import com.wangzan101.mika.backup.ui.BackupScreen
 import com.wangzan101.mika.calls.ui.CallSettingsScreen
 import com.wangzan101.mika.capsule.ui.CapsuleEntriesScreen
@@ -111,7 +109,7 @@ private const val SHIZUKU_SETUP_GUIDE_URL = "https://shizuku.rikka.app/guide/set
 
 /**
  * 设置页:总状态卡 + 常用 / 我的数据 / 其他。高级与其他只增加一层,各子页返回来时的页面。
- * 模型页由 [onOpenModels]、记忆页由 [onOpenMemory]、技能页由 [onOpenSkills]、关于页由 [onOpenAbout] 交给 Activity。
+ * 模型页由 [onOpenModels]、记忆页由 [onOpenMemory]、技能页由 [onOpenSkills] 交给 Activity。
  * 修复动作由 [onFix] 交给 Activity 去做(请求权限、跳转系统设置)。
  */
 @Composable
@@ -128,9 +126,6 @@ fun SettingsScreen(
     onOpenPlans: () -> Unit = {},
     /** 小应用列表页(设置「能力」里「小应用」一行)。 */
     onOpenMiniApps: () -> Unit = {},
-    /** 查到的新版本号;有它时「关于 Mika」一行写「x 可更新」带红点。 */
-    updateVersion: String? = null,
-    onOpenAbout: () -> Unit = {},
     /** 常用任务页点一条:开新对话、把它填进输入框。 */
     onUseSavedTask: (String) -> Unit = {},
     /** 回到聊天页打开一段对话(「别的 AI 的对话」里点进去用)。 */
@@ -293,7 +288,6 @@ fun SettingsScreen(
             SettingsDestination.Memory -> onOpenMemory?.invoke()
             SettingsDestination.Skills -> onOpenSkills?.invoke()
             SettingsDestination.Proxy -> editingProxy = true
-            SettingsDestination.About -> onOpenAbout()
         }
     }
 
@@ -328,7 +322,6 @@ fun SettingsScreen(
             onOpenBackup = { page = SettingsPage.Backup },
             onOpenPersonas = onOpenPersonas,
             onOpenAdvanced = { page = SettingsPage.Advanced },
-            versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
             searchQuery = searchQuery, onSearchQuery = { searchQuery = it },
             searchAvailable = searchAvailable, onOpenSearchResult = openSearchResult,
             scrollState = pageScrolls.of(SettingsPage.Home),
@@ -562,9 +555,6 @@ internal fun SettingsContent(
     onOpenPersonas: (() -> Unit)? = null,
     onOpenAdvanced: () -> Unit = {},
     /** 网页搜索此刻的设置,写在「模型」组那一行右边;为空(还没读出来)时不显示这一行。 */
-    versionName: String = "",
-    updateVersion: String? = null,
-    onOpenAbout: () -> Unit = {},
     /** 自动归档:多久没有新消息的对话自动归档;0 表示关闭。 */
     /** 顶上搜索框里的字;非空时这一页换成搜索结果,返回键先清空它。状态由切页的一方持有,从结果点进子页再回来还在。 */
     searchQuery: String = "",
@@ -687,14 +677,6 @@ internal fun SettingsContent(
             ListRow(MikaIcons.Sliders, stringResource(R.string.settings_advanced), first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
         }
 
-        // 关于不是设置(看版本、检查更新),单独一张卡放在最后
-        CardGap()
-        GroupCard {
-            ListRow(MikaIcons.Info, stringResource(R.string.settings_about), first = true, onClick = onOpenAbout) {
-                TrailingValue(AboutCopy.settingsValue(updateVersion, versionName))
-                RowChevron()
-            }
-        }
     }
 }
 

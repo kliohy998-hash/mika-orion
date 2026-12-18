@@ -1,6 +1,7 @@
 package com.wangzan101.mika.settings
 
 import com.wangzan101.mika.core.model.Capabilities
+import com.wangzan101.mika.core.model.ModelFacts
 import com.wangzan101.mika.core.model.PromptCaching
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -44,6 +45,24 @@ object ProviderPresets {
                 (preset.baseUrl.contains('{') && (matchesTemplate(preset.baseUrl, raw) || matchesTemplate(preset.baseUrl, normalized)))
             )
         }
+    }
+
+    /**
+     * Orion: 这家预设的默认主模型,只从内置模型资料([ModelFacts.listed],即仓库里
+     * `core/src/main/resources/models/catalog.json`)里挑,用上游自己的选模型逻辑
+     * ([ModelOptions.candidates] 按 [ProviderPreset.familyTokens] 先自家、再新版本)。
+     * 只认地址对得上的预设、且候选必须真的属于这家(family token 命中模型名):
+     * 聚合类(没有 familyTokens)、混元(资料里的模型名没有 hunyuan)、千帆和方舟套餐
+     * (资料里没有这个地址)、Cloudflare 模板地址、本地服务都没有可靠默认,返回 null,
+     * 界面照旧让用户手填或从列表选——不编造一个模型名。
+     */
+    fun defaultModelFor(baseUrl: String): String? {
+        val preset = forBaseUrl(baseUrl) ?: return null
+        if (preset.familyTokens.isEmpty() || preset.baseUrl.contains('{')) return null
+        val listed = ModelFacts.listed(preset.baseUrl) ?: return null
+        val options = ModelOptions.merge(listed, preset.capabilities)
+        return ModelOptions.candidates(options, preset.familyTokens)
+            .firstOrNull { id -> preset.familyTokens.any { token -> id.contains(token, ignoreCase = true) } }
     }
 
     private fun matchesTemplate(template: String, url: String): Boolean {

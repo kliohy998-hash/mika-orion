@@ -14,7 +14,6 @@
     <string name="settings_advanced">進階</string>
     <string name="settings_sandbox">執行環境</string>
     <string name="settings_developer">開發人員選項</string>
-    <string name="settings_about">關於 Mika</string>
     <string name="pill_unsupported">不支援</string>
     <string name="pill_available">可用</string>
     <string name="pill_needs_attention">需要處理</string>

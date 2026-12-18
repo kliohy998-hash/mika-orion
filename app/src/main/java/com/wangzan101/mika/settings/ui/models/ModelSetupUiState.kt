@@ -120,6 +120,9 @@ data class AddForm(
     /** 填了的模型名;没显示那一栏时不算。 */
     val typedModel: String get() = if (showModel) model.trim() else ""
 
+    /** Orion: 这家预设在内置资料里的默认模型;没列出模型、手里也没填模型名时拿它试调用和保存,不用手填。 */
+    val defaultModel: String? get() = ProviderPresets.defaultModelFor(baseUrl)
+
     val isCloudflare: Boolean get() = preset == "Cloudflare Workers AI"
 
     val accountId: String
@@ -149,7 +152,7 @@ data class AddForm(
     val keyRejected: Boolean get() = keyNotice == ApiKeyText.Notice.IllegalCharacters
 
     val canTest: Boolean get() =
-        urlProblem == null && !keyRejected && (!keyRequired || apiKey.isNotBlank()) && test != ListState.Running && (!noList || model.isNotBlank())
+        urlProblem == null && !keyRejected && (!keyRequired || apiKey.isNotBlank()) && test != ListState.Running && (!noList || model.isNotBlank() || defaultModel != null)
 
     /** 不测试也能存:地址格式对、该有 Key 的有 Key、Key 放得进请求头。和 [canTest] 不同,不看测试进度,也不要求填模型名。 */
     val canSaveUntested: Boolean get() =

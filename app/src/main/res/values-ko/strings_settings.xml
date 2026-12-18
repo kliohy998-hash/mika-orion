@@ -14,7 +14,6 @@
     <string name="settings_advanced">고급</string>
     <string name="settings_sandbox">런타임</string>
     <string name="settings_developer">개발자 옵션</string>
-    <string name="settings_about">Mika 정보</string>
     <string name="pill_unsupported">지원 안 함</string>
     <string name="pill_available">준비됨</string>
     <string name="pill_needs_attention">확인 필요</string>

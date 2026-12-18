@@ -14,7 +14,6 @@
     <string name="settings_advanced">Nâng cao</string>
     <string name="settings_sandbox">Môi trường chạy</string>
     <string name="settings_developer">Tùy chọn nhà phát triển</string>
-    <string name="settings_about">Giới thiệu về Mika</string>
     <string name="pill_unsupported">Không được hỗ trợ</string>
     <string name="pill_available">Sẵn sàng</string>
     <string name="pill_needs_attention">Cần chú ý</string>

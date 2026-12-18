@@ -102,7 +102,6 @@ fun ChatWithDrawer(
     onConnectAi: () -> Unit = {},
     onChannels: () -> Unit = {},
     onSettings: () -> Unit,
-    onAbout: () -> Unit = {},
     /** 有新版:侧栏顶部设置左边出「更新」按钮。 */
     onUpdate: (() -> Unit)? = null,
     /** 从侧栏进去的页面刚退回来:当场打开侧栏,回到进去之前的样子。 */
@@ -461,7 +460,6 @@ fun ChatWithDrawer(
                     onSearchFilterChange = { searchFilter = it },
                     onNew = { close { vm.newConversation(); onRegularChat() } },
                     onSettings = { leave(onSettings) },
-                    onAbout = { leave(onAbout) },
                     onUpdate = onUpdate,
                     onActions = { item, bounds ->
                         if (item.id != null) acting = DrawerConversationAction(item, bounds, visibleSearch)

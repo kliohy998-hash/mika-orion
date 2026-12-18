@@ -56,9 +56,9 @@ import com.wangzan101.mika.settings.ui.models.Page
 /** The current call and receiving controls come first; the rest expands without changing pages. */
 @Composable
 fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = null, onBack: () -> Unit,
-    standalone: Boolean = false, onHelperSetup: () -> Unit = {}, onAbout: () -> Unit = {},
+    standalone: Boolean = false, onHelperSetup: () -> Unit = {},
     initialHistoryCallId: String? = null,
-    updateAvailable: Boolean = false, focusRequest: Int = 0, onOpenVoiceCatalog: () -> Unit = {},
+    focusRequest: Int = 0, onOpenVoiceCatalog: () -> Unit = {},
     openStandbyChecklist: Boolean = false, onStandbyChecklistOpened: () -> Unit = {},
     /** 缺电话、通知、电池这类系统权限时跳到设置 › 权限那一行(SettingsFocusKey)。 */
     onOpenPermission: ((String) -> Unit)? = null) {
@@ -116,7 +116,7 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
                 5 -> CallPersonaScreen(runtime.personas) { personaOpen = false }
                 else -> workspaceState.SaveableStateProvider("call-workspace") {
                     CallSettingsWorkspace(runtime, taskDraft, onBack, onInstructions ?: { instructionsOpen = true },
-                        { voiceProfilesOpen = true }, { templatesOpen = true }, { personaOpen = true }, standalone, onHelperSetup, onAbout, updateAvailable, focusRequest, initialHistoryCallId,
+                        { voiceProfilesOpen = true }, { templatesOpen = true }, { personaOpen = true }, standalone, onHelperSetup, focusRequest, initialHistoryCallId,
                         openStandbyChecklist, onStandbyChecklistOpened, onOpenPermission)
                 }
             }
@@ -129,7 +129,7 @@ private fun CallSettingsWorkspace(
     runtime: CallRuntime, taskDraft: CallTaskDraft,
     onBack: () -> Unit, onInstructions: () -> Unit, onVoiceProfiles: () -> Unit, onTemplates: () -> Unit,
     onPersona: () -> Unit,
-    standalone: Boolean, onHelperSetup: () -> Unit, onAbout: () -> Unit, updateAvailable: Boolean,
+    standalone: Boolean, onHelperSetup: () -> Unit,
     focusRequest: Int,
     initialHistoryCallId: String?,
     openStandbyChecklist: Boolean,
@@ -293,9 +293,7 @@ private fun CallSettingsWorkspace(
     PageBackground(Modifier.testTag("call-settings")) {
         Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
             if (standalone) TopBar(stringResource(R.string.app_name), MikaIcons.Gear, { settingsOpen = true },
-                stringResource(R.string.calls_settings_title), right = {
-                    BarIconButton(MikaIcons.Info, stringResource(R.string.about_check), onAbout, badge = updateAvailable)
-                })
+                stringResource(R.string.calls_settings_title))
             else TopBar(stringResource(R.string.calls_title), MikaIcons.Back, onBack, stringResource(R.string.back), right = {
                 BarIconButton(MikaIcons.Gear, stringResource(R.string.calls_settings_title), { settingsOpen = true })
             })

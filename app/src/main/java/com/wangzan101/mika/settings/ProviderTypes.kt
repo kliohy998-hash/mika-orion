@@ -103,6 +103,12 @@ data class Provider(
      * 不进 [key]、不进 id,也不参与找同一家服务商:改备注不会新建服务商,也碰不到 Key。没起为 null;存之前经 [cleanNickname]。
      */
     val nickname: String? = null,
+    /**
+     * Orion: 这家预设在内置模型资料([ModelFacts])里的默认主模型;只填 Key 时聊天走它,
+     * 不用手填模型名(见 [ProviderPresets.defaultModelFor])。聚合类、本地服务没有可靠默认时为 null。
+     * 用户手填的模型名是覆盖值,存在这里时优先于预设默认(见 [ProviderStore.connect] 的参数)。
+     */
+    val defaultModel: String? = null,
 ) {
     val key: String get() = ProviderConnection.keyOf(kind, baseUrl, name)
 

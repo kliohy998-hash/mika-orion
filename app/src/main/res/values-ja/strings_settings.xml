@@ -14,7 +14,6 @@
     <string name="settings_advanced">詳細設定</string>
     <string name="settings_sandbox">ランタイム</string>
     <string name="settings_developer">開発者向けオプション</string>
-    <string name="settings_about">Mika について</string>
     <string name="pill_unsupported">非対応</string>
     <string name="pill_available">準備完了</string>
     <string name="pill_needs_attention">要確認</string>

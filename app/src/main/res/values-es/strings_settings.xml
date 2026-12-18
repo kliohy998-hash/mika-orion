@@ -14,7 +14,6 @@
     <string name="settings_advanced">Avanzado</string>
     <string name="settings_sandbox">Entorno de ejecución</string>
     <string name="settings_developer">Opciones de desarrollador</string>
-    <string name="settings_about">Acerca de Mika</string>
     <string name="pill_unsupported">No compatible</string>
     <string name="pill_available">Listo</string>
     <string name="pill_needs_attention">Requiere atención</string>

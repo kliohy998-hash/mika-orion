@@ -8,7 +8,6 @@ import com.wangzan101.mika.about.UpdateState
 
 /** 关于页的文字,以及「检查更新」一行、设置首页「关于 Mika」一行、侧栏入口上的提示怎么显示。 */
 object AboutCopy {
-    val TITLE: String get() = tr(R.string.settings_about)
     val TAGLINE: String get() = tr(R.string.about_tagline)
     const val BETA = "Beta"
 

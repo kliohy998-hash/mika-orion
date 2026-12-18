@@ -58,7 +58,7 @@ class ProviderStoreTest {
     private val setups = mutableListOf<ClientSetup>()
 
     private fun store() = ProviderStore(
-        tmp.root, AesGcmKeyCipher { key }, userAgent = "Mika/1.2.3",
+        tmp.root, AesGcmKeyCipher { key }, userAgent = "Orion/1.2.3",
     ) { cfg, apiKey, endpoint, setup ->
         built += cfg to apiKey
         setups += setup
@@ -1002,6 +1002,39 @@ class ProviderStoreTest {
         assertNull(s.modelFor(ModelRole.Main))
         assertNull(s.modelFor(ModelRole.Vision))
         assertNull(s.modelFor(ModelRole.Light))
+    }
+
+    /** Orion: 只填了 Key、一个模型名都没选时,聊天走预设默认模型(资料已有),且不改写用户没选过主模型的事实。 */
+    @Test
+    fun presetDefaultModelPowersChatWhenNoMainChosen() {
+        val s = store()
+        val expected = ProviderPresets.defaultModelFor("https://api.deepseek.com")
+        assertNotNull(expected)
+        val p = s.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com", "sk-test", emptyList())
+        assertEquals(expected, p.defaultModel)
+        assertNull(s.roles.value.main)
+        val cfg = s.configFor(ModelRole.Main)!!
+        assertEquals(expected, cfg.model)
+        assertEquals(p.id, cfg.providerId)
+        assertNull(s.roles.value.main)
+        s.modelFor(ModelRole.Main)
+        assertEquals(expected, built.single().first.model)
+        assertEquals("sk-test", built.single().second)
+        assertTrue(File(tmp.root, "providers.json").readText().contains("\"defaultModel\":\"$expected\""))
+        val reopened = store()
+        assertEquals(expected, reopened.provider(p.id)!!.defaultModel)
+        assertEquals(expected, reopened.configFor(ModelRole.Main)!!.model)
+    }
+
+    /** Orion: 没有可靠预设默认的聚合服务商,只填 Key 时仍是没有主模型(照旧让用户选/填),不编造模型名。 */
+    @Test
+    fun aggregatorWithoutPresetDefaultStaysNullWhenNoMainChosen() {
+        val s = store()
+        val p = s.connect("OpenRouter", ProviderConfig.Kind.OpenAiCompat, "https://openrouter.ai/api/v1", "sk-test", emptyList())
+        assertNull(p.defaultModel)
+        assertNull(s.configFor(ModelRole.Main))
+        assertNull(s.modelFor(ModelRole.Main))
+        assertTrue(built.isEmpty())
     }
 
     @Test

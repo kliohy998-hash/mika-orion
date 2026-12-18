@@ -96,7 +96,6 @@ fun ChatDrawer(
     onChannels: () -> Unit = {},
     onSettings: () -> Unit,
     onOpen: (DrawerConversation) -> Unit,
-    onAbout: () -> Unit = {},
     /** 有新版:设置左边出「更新」按钮,点开新版说明。 */
     onUpdate: (() -> Unit)? = null,
     /** 长按一条存过的对话:在它原地弹出操作菜单(置顶、改名、删除);带上那一行在窗口里的位置和大小。 */
@@ -165,7 +164,7 @@ fun ChatDrawer(
             MikaLogo(28.dp, shape = SquircleShape)
             Spacer(Modifier.width(10.dp))
             // 系统字、中等字重:「Mika」只是署名,不抢下面的功能
-            Text("Mika", style = MikaType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
+            Text("Orion", style = MikaType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
             Spacer(Modifier.weight(1f))
             // 多选从长按菜单进;进去以后这里换成「取消」,返回键同样能退出
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)

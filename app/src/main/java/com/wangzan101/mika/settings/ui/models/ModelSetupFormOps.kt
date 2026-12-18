@@ -117,6 +117,8 @@ fun ModelSetupViewModel.testAndSave(stay: Boolean = false) {
     testJob = scope.launch {
         val baseUrl = Provider.cleanBaseUrl(f.baseUrl) ?: f.baseUrl.trim()
         val typed = f.typedModel
+        // Orion: 没手填模型名时用这家预设的默认模型继续(列不出模型也拿它试调用),不用逼用户手填
+        val probeTarget = typed.ifEmpty { f.defaultModel.orEmpty() }
         val listed = listSafely { store.listModels(f.kind, baseUrl, key.ifEmpty { null }, f.sessionHeader) }
         val models = (listed as? ModelListResult.Ok)?.models.orEmpty()
         val fromCatalog = (listed as? ModelListResult.Ok)?.fromCatalog == true
@@ -125,7 +127,7 @@ fun ModelSetupViewModel.testAndSave(stay: Boolean = false) {
         // 直接试调用填的这一个,通了照样存下(任何服务商列模型失败都能手动加);没填的停在这里请用户手填
         var typedProbe: ProbeOutcome? = null
         if (models.isEmpty()) {
-            if (typed.isEmpty()) {
+            if (probeTarget.isEmpty()) {
                 _state.update {
                     it.copy(form = if (listed is ModelListResult.Failed && listed.reason != ListFailure.NotSupported) {
                         it.form.copy(test = ListState.Failed(listMessage(listed)), manual = true)
@@ -134,7 +136,7 @@ fun ModelSetupViewModel.testAndSave(stay: Boolean = false) {
                 return@launch
             }
             val caps = ProviderPresets.forBaseUrl(baseUrl)?.capabilities ?: AddForm.presetFor(f.preset).capabilities
-            val outcome = probeModel(f.kind, baseUrl, key.ifEmpty { null }, f.sessionHeader, typed, null, caps, f.exampleKind)
+            val outcome = probeModel(f.kind, baseUrl, key.ifEmpty { null }, f.sessionHeader, probeTarget, null, caps, f.exampleKind)
             if (outcome is ProbeOutcome.Failed) {
                 _state.update { it.copy(form = it.form.copy(test = ListState.Failed(outcome.message))) }
                 return@launch
@@ -145,9 +147,10 @@ fun ModelSetupViewModel.testAndSave(stay: Boolean = false) {
             withContext(io) {
                 store.connect(
                     f.providerName, f.kind, baseUrl, key, models, f.sessionHeader,
-                    verified = setOfNotNull(typed.takeIf { typedProbe != null }),
+                    verified = setOfNotNull(probeTarget.takeIf { typedProbe != null }),
                     typed = setOfNotNull(typed.takeIf { it.isNotEmpty() && models.none { model -> model.id == it } }),
                     nickname = f.nickname,
+                    defaultModel = typed.takeIf { it.isNotEmpty() } ?: f.defaultModel,
                 )
             }
         } catch (e: CancellationException) {
@@ -161,14 +164,15 @@ fun ModelSetupViewModel.testAndSave(stay: Boolean = false) {
             // 列不出模型时手填的那个刚试过:会调用工具就当主模型,不再试第二次
             if (typedProbe == ProbeOutcome.Passed) {
                 val options = ModelOptions.ofProvider(saved, store.list())
-                withContext(io) { store.provider(saved.id)?.let { use(ModelRole.Main, it, typed, options) } }
+                withContext(io) { store.provider(saved.id)?.let { use(ModelRole.Main, it, probeTarget, options) } }
             } else {
-                note = tr(R.string.model_saved_no_main, tr(R.string.model_probe_no_tools_pick, typed))
+                note = tr(R.string.model_saved_no_main, tr(R.string.model_probe_no_tools_pick, probeTarget))
             }
         } else if (!store.roles.value.hasMain) {
             val options = ModelOptions.ofProvider(saved, store.list())
             // 手填的是列表里写明 Mika 调不了的(不在 options 里)就不试它
             val candidate = typed.takeIf { t -> t.isNotBlank() && (models.none { it.id == t } || options.any { it.id == t }) }
+                ?: f.defaultModel?.takeIf { d -> options.any { it.id == d } }
                 ?: ModelOptions.defaultMain(options, f.familyTokens) ?: options.firstOrNull()?.id
             if (candidate != null) {
                 progress { it?.copy(trying = candidate) ?: TestProgress(trying = candidate) }
@@ -217,6 +221,7 @@ fun ModelSetupViewModel.saveWithoutTest() {
                 store.connect(
                     f.providerName, f.kind, baseUrl, key.ifEmpty { null }, emptyList(), f.sessionHeader, untested = true,
                     nickname = f.nickname,
+                    defaultModel = typed.takeIf { it.isNotEmpty() } ?: f.defaultModel,
                 ).also { p -> if (typed.isNotEmpty()) store.markTyped(p.id, typed) }
             }
         } catch (e: CancellationException) {

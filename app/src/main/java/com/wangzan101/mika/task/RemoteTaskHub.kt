@@ -123,7 +123,7 @@ class RemoteTaskHub(
         receipts.claimStart(id)
     } catch (e: SQLiteException) {
         MikaLog.e(TAG, "Could not claim remote task", e)
-        ended(id, TaskState.Failed("Mika could not record this task's start. Check phone storage.", FailKind.Environment), emptyList())
+        ended(id, TaskState.Failed("Orion could not record this task's start. Check phone storage.", FailKind.Environment), emptyList())
         false
     }
 

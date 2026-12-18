@@ -49,10 +49,7 @@ import androidx.lifecycle.lifecycleScope
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
-import com.wangzan101.mika.about.Diagnostics
-import com.wangzan101.mika.about.DiagnosticsCollector
 import com.wangzan101.mika.about.MikaLinks
-import com.wangzan101.mika.about.QrImage
 import com.wangzan101.mika.about.ReleaseInfo
 import com.wangzan101.mika.about.StarPromptPolicy
 import com.wangzan101.mika.about.StarPromptState
@@ -99,10 +96,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.wangzan101.mika.about.ui.AboutCopy
-import com.wangzan101.mika.about.ui.AboutScreen
-import com.wangzan101.mika.about.ui.LicensesScreen
 import com.wangzan101.mika.about.ui.StarPromptDialog
-import com.wangzan101.mika.about.ui.UpdateMirrorsScreen
 import com.wangzan101.mika.about.ui.UpdateReadyCapsule
 import com.wangzan101.mika.about.ui.UpdateSheet
 import com.wangzan101.mika.backup.BackupRestoreGate
@@ -897,7 +891,6 @@ private fun MikaRoot(
                 onOpenPlans = { nav.push(Route.Plans) },
                 onOpenMiniApps = { nav.push(Route.MiniApps) },
                 onOpenPersonas = if (personasOn) ({ nav.push(Route.Persona) }) else null,
-                updateVersion = updateState.update?.version, onOpenAbout = { nav.push(Route.About) },
                 mcpServers = app.mcpServers,
                 openPage = settingsOpen, openFocus = settingsFocus, onPageOpened = { settingsOpen = null; settingsFocus = null },
                 onOpenModelRoute = { route ->
@@ -949,32 +942,6 @@ private fun MikaRoot(
                 if (app.chat.openSharedDraft(SharedDraft("", draft), inCurrentConversation = false)) nav.reset()
             })
         }
-        Route.About -> AboutScreen(
-            versionName = BuildConfig.VERSION_NAME, build = BuildConfig.GIT_HASH, beta = BuildConfig.BETA,
-            update = updateState,
-            issueUrl = remember {
-                val d = com.wangzan101.mika.device.DeviceProfiles.identity
-                MikaLinks.issueUrl(
-                    MikaLinks.Device(d.manufacturer, d.model, d.androidRelease, d.sdk, BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH),
-                )
-            },
-            onCheck = app.updates::checkInBackground,
-            autoUpdate = autoUpdate,
-            onAutoUpdate = app.automaticUpdates::setEnabled,
-            mirrorEnabled = mirrorEnabled,
-            mirrorCount = mirrors.size,
-            onOpenMirrors = { nav.push(Route.UpdateMirrors) },
-            onOpenUrl = { openInBrowser(context, it) },
-            onOpenRepo = { openGitHub(context, MikaLinks.REPO) },
-            onSaveQr = { QrImage.saveToPictures(context) },
-            onOpenLicense = { nav.push(Route.License) },
-            onBack = back,
-            diagnostics = {
-                Diagnostics.render(DiagnosticsCollector.collect(context, status))
-            },
-        )
-        Route.UpdateMirrors -> UpdateMirrorsScreen(app.updateMirrors, onBack = back)
-        Route.License -> LicensesScreen(onBack = back)
         Route.Browser -> BrowserScreen(remember { UserBrowser.of(context) }, onBack = { browserReturn = false; back() }, returnOnClose = browserReturn)
         Route.Files -> FileLibraryScreen(app.chat, filesConversation, filesFromDrawer, onBack = back, onAdded = { id ->
             app.chat.openConversation(id)
@@ -1069,7 +1036,6 @@ private fun MikaRoot(
                 conversationTitle = { ConversationStore.shared(context).title(it) },
                 search = ConversationStore.shared(context).search,
                 onSettings = { openFromSidebar(Route.Settings) },
-                onAbout = { openFromSidebar(Route.About) },
                 onUpdate = updateState.update?.let { { updateSheet = true } },
                 reopen = nav.reopenDrawer,
                 onReopened = nav::drawerReopened,
@@ -1138,5 +1104,4 @@ private fun com.wangzan101.mika.core.self.SelfScreen.route(): Route = when (this
     com.wangzan101.mika.core.self.SelfScreen.Browser -> Route.Browser
     com.wangzan101.mika.core.self.SelfScreen.Models -> Route.Models
     com.wangzan101.mika.core.self.SelfScreen.Usage -> Route.Usage
-    com.wangzan101.mika.core.self.SelfScreen.About -> Route.About
 }

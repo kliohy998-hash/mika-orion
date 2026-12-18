@@ -18,7 +18,6 @@ internal sealed interface SettingsDestination {
     data object Memory : SettingsDestination
     data object Skills : SettingsDestination
     data object Proxy : SettingsDestination
-    data object About : SettingsDestination
 }
 
 /** 只在某种能力或开关在时才出现的入口;和设置里对应那一行的显示条件一一对应。 */

@@ -84,7 +84,6 @@ enum class SelfScreen(val wire: String) {
     Browser("browser"),
     Models("models"),
     Usage("usage"),
-    About("about"),
     ;
 
     companion object {

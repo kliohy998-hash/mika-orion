@@ -294,7 +294,6 @@ class AndroidSelfPort(
         SelfScreen.Browser -> app.getString(R.string.drawer_browser)
         SelfScreen.Models -> app.getString(R.string.settings_model)
         SelfScreen.Usage -> app.getString(R.string.usage_title)
-        SelfScreen.About -> app.getString(R.string.settings_about)
     }
 
     private fun shellName(s: BuiltinShellStatus): String = when (s) {

@@ -193,6 +193,9 @@ internal fun ProviderStore.providerOf(o: JsonObject) = Provider(
     }.toSet(),
     // 旧版本存下的没有这一项:没起备注
     nickname = Provider.cleanNickname((o["nickname"] as? JsonPrimitive)?.takeIf { it.isString }?.content),
+    // Orion: 旧文件没有这一项时按地址对得上的预设在内置资料里补默认(读入写回时记进去)
+    defaultModel = (o["defaultModel"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+        ?: ProviderPresets.defaultModelFor(o.str("baseUrl")),
     // 旧版本存下的没有这一项:那时每一家都走过「测试并保存」,按测过算
     savedUntested = o["untested"]?.jsonPrimitive?.booleanOrNull ?: false,
     models = o["models"]?.jsonArray?.map { e ->
@@ -312,6 +315,7 @@ internal fun ProviderStore.configJson(
                     p.sessionHeader?.let { put("sessionHeader", it) }
                     p.signIn?.let { put("signIn", it) }
                     p.nickname?.let { put("nickname", it) }
+                    p.defaultModel?.let { put("defaultModel", it) }
                     if (p.serviceTiers.isNotEmpty()) putJsonObject("serviceTiers") {
                         for ((model, tier) in p.serviceTiers) put(model, tier.requestValue)
                     }

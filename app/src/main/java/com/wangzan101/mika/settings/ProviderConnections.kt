@@ -45,6 +45,8 @@ fun ProviderStore.connect(
     typed: Set<String> = emptySet(),
     untested: Boolean = false,
     nickname: String? = null,
+    /** Orion: 用户手填的模型名覆盖值;没有就按预设在内置资料里的默认([ProviderPresets.defaultModelFor])存。 */
+    defaultModel: String? = null,
 ): Provider {
     return synchronized(this) {
         val found = findOrAddProvider(name, kind, baseUrl, signIn)
@@ -57,6 +59,8 @@ fun ProviderStore.connect(
             savedUntested = untested && verified.isEmpty() && found.verifiedModels.isEmpty() && listed.isEmpty(),
             // 这次没填备注就留着原来的;备注不参与找同一家(见 [Provider.nickname])
             nickname = Provider.cleanNickname(nickname) ?: found.nickname,
+            defaultModel = defaultModel?.trim()?.takeIf { it.isNotEmpty() }
+                ?: ProviderPresets.defaultModelFor(baseUrl) ?: found.defaultModel,
         )
         _providers.value = _providers.value.map { if (it.id == p.id) p else it }
         repairUnavailableReasoningEfforts()
@@ -113,6 +117,7 @@ fun ProviderStore.updateProviderBaseUrl(providerId: String, rawBaseUrl: String):
             name = updatedName,
             models = updatedModels,
             sessionHeader = updatedSessionHeader,
+            defaultModel = ProviderPresets.defaultModelFor(clean),
         )
         val updatedProviders = _providers.value.map { if (it.id == providerId) updatedProvider else it }
         val updatedConfigs = _configs.value.map { c ->
@@ -197,7 +202,8 @@ fun ProviderStore.removeProvider(providerId: String) {
 internal fun ProviderStore.findOrAddProvider(name: String, kind: ProviderConfig.Kind, baseUrl: String, signIn: String? = null): Provider {
     val key = ProviderConnection.keyOf(kind, baseUrl, name)
     _providers.value.firstOrNull { it.key == key && it.signIn == signIn }?.let { return it }
-    val p = Provider(newId(), name.trim(), kind, baseUrl.trim(), signIn = signIn)
+    val p = Provider(newId(), name.trim(), kind, baseUrl.trim(), signIn = signIn,
+        defaultModel = ProviderPresets.defaultModelFor(baseUrl))
     _providers.value = _providers.value + p
     return p
 }

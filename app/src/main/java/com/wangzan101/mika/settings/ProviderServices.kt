@@ -102,7 +102,7 @@ internal fun ProviderStore.meteredWith(
     val (effort, cap) = if (purpose == UsagePurpose.Proactive) {
         ProactiveModelSetup.of(adapterFor(cfg, listed?.endpoint).first, ReasoningOptions.of(cfg, listed), roleEffort, call)
     } else roleEffort to null
-    return modelFactory(configured, apiKey(cfg.id), listed?.endpoint, ClientSetup(
+    return modelFactory(configured, apiKey(cfg.id) ?: activeApiKey(cfg.providerId), listed?.endpoint, ClientSetup(
         headers(p?.sessionHeader, session), maxOutputTokens = cap, reasoningEffort = effort,
         thinkingTypes = listed?.thinkingTypes, readTimeoutSeconds = settings?.readTimeoutSeconds,
         serviceTier = p?.requestedServiceTier(cfg.model, listed?.endpoint),
