@@ -147,10 +147,13 @@ fun SettingsScreen(
     /** 打开流程某一步的执行对话(流程页的「查看执行对话」)。 */
 ) {
     val configs by store.configs.collectAsState()
+    val providers by store.providers.collectAsState()
     val roles by store.roles.collectAsState()
     val groups by store.groups.collectAsState()
     // 开发者选项里的「看图定位已验证」跟着看图模型(看图用主模型时是主模型那条配置)
-    val visionConfig = remember(configs, roles) { store.configFor(ModelRole.Vision) }
+    val visionConfig = remember(providers, configs, roles) { store.configFor(ModelRole.Vision) }
+    // Orion: 状态行认实际能用的主模型(显式选择或预设默认兜底),没显式选过时别报 NoModel、别显示未设置
+    val effectiveMain = remember(providers, configs, roles, groups) { store.configFor(ModelRole.Main) }
     var page by rememberSaveable { mutableStateOf(openPage ?: SettingsPage.Home) }
     // 直接打开的那一页:在它上面返回就离开设置
     var entry by rememberSaveable { mutableStateOf(openPage) }
@@ -301,8 +304,8 @@ fun SettingsScreen(
     when (currentPage) {
         SettingsPage.Home -> SettingsContent(
             status = status, androidRelease = androidRelease,
-            mainModel = roles.main?.let { id -> configs.firstOrNull { it.id == id } }?.let(ProviderConnection::displayName)
-                ?: roles.mainGroup?.let { id -> groups.firstOrNull { it.id == id }?.name },
+            mainModel = roles.mainGroup?.let { id -> groups.firstOrNull { it.id == id }?.name }
+                ?: effectiveMain?.let(ProviderConnection::displayName),
             onBack = onBack, onProblem = onProblem, onOpenModels = onOpenModels,
             onOpenPhoneOps = { page = SettingsPage.PhoneOps },
             permissions = permissionsSummary(status), onOpenPermissions = { page = SettingsPage.Permissions },

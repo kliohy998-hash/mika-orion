@@ -30,8 +30,10 @@ import com.wangzan101.mika.core.self.SelfSite
 import com.wangzan101.mika.core.self.SelfStatus
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.core.cap.web.WebUrlPolicy
+import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.settings.AccessibilityState
 import com.wangzan101.mika.settings.ProviderConnection
+import com.wangzan101.mika.settings.configFor
 import com.wangzan101.mika.settings.SystemStatusMonitor
 import com.wangzan101.mika.settings.WebSearchSettings
 import com.wangzan101.mika.task.TriggerRuntime
@@ -56,8 +58,8 @@ class AndroidSelfPort(
         val monitor = SystemStatusMonitor(app, PhoneServices.of(app).shellControl)
         monitor.refresh()
         val system = monitor.status.value
-        val roles = app.providers.roles.value
-        val config = roles.main?.let { id -> app.providers.configs.value.firstOrNull { it.id == id } }
+        // 状态里报实际能用的主模型(显式选择或 Orion 的预设默认兜底),不是只认显式选择
+        val config = app.providers.configFor(ModelRole.Main)
         val page = withContext(Dispatchers.Main) { UserBrowser.existing()?.page?.value }
         val host = page?.url?.let(WebUrlPolicy::host)
         val run = app.taskState.run(conversationId)

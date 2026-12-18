@@ -36,6 +36,13 @@ import com.wangzan101.mika.settings.ProviderStore.Companion.get
  */
 fun ProviderStore.configFor(role: ModelRole): ProviderConfig? = configFor(role, _roles.value)
 
+/**
+ * Orion: 门卫(job 能不能开工、设置页状态行)看的是「实际能用的主模型」,不是「用户明说选过的那个」。
+ * 预设默认模型兜底([configFor] 走 [defaultMainConfig])已经能让对话跑起来,门卫就不能只认显式选择,
+ * 否则只填了 Key、没手选模型的服务商会被挡在 NoModel 门外。没有可靠默认的服务商照旧返回 false。
+ */
+fun ProviderStore.hasEffectiveMain(): Boolean = configFor(ModelRole.Main) != null
+
 /** 按一份有效的角色选择解析代表配置；对话覆盖不会写回全局角色。 */
 internal fun ProviderStore.configFor(role: ModelRole, choices: RoleChoices): ProviderConfig? {
     // 组按「排在最前的启用成员」给界面一个代表;真正的路由在 primaryModelFor 里按成员走

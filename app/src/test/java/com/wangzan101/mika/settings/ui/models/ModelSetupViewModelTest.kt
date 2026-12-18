@@ -783,12 +783,13 @@ class ModelSetupViewModelTest {
         // 服务不提供列表:先要一个模型名,没存
         assertTrue(store.providers.value.isEmpty())
         assertFalse(vm.state.value.canNext)
-        // 可直接保存手填模型。下一步需要明确选一个主模型。
+        // 可直接保存手填模型。手填模型存下就是默认模型:实际主模型已能用,不必再明确选一个才能下一步(Orion)。
         vm.setModel("chatty"); vm.saveWithoutTest(); runCurrent()
         val p = store.providers.value.single()
         assertEquals("192.168.1.5", p.name)
         assertEquals(emptyList<ListedModel>(), p.models)
-        assertFalse(vm.state.value.canNext)
+        assertEquals("chatty", store.configFor(ModelRole.Main)?.model)
+        assertTrue(vm.state.value.canNext)
         vm.pick(ModelRole.Main, p.id, " qwen3 "); runCurrent()
         assertEquals("qwen3", store.configFor(ModelRole.Main)?.model)
         assertTrue(vm.state.value.canNext)

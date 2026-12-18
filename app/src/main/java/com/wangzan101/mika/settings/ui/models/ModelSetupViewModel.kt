@@ -7,6 +7,7 @@ import com.wangzan101.mika.settings.SignInTarget
 import com.wangzan101.mika.settings.accountSession
 import com.wangzan101.mika.settings.chatGptProvider
 import com.wangzan101.mika.settings.chatGptSession
+import com.wangzan101.mika.settings.hasEffectiveMain
 import com.wangzan101.mika.settings.hasKey
 import com.wangzan101.mika.settings.openRouterAccount
 import com.wangzan101.mika.settings.providerKeys
@@ -121,6 +122,7 @@ class ModelSetupViewModel(
         return ui.copy(
             providers = providers, configs = store.configs.value, roles = store.roles.value, groups = store.groups.value,
             thinkConfigIds = voiceAccounts?.catalogState?.value?.selections?.referencedProviderConfigIds().orEmpty(),
+            hasEffectiveMain = store.hasEffectiveMain(),
             keyed = providers.filter { store.hasKey(it.id) }.map { it.id }.toSet(),
             providerKeyMap = providers.associate { it.id to store.providerKeys(it.id) },
             rejectedProviderKeys = store.rejectedProviderKeys.value,

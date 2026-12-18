@@ -1014,6 +1014,7 @@ class ProviderStoreTest {
         val p = s.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com", "sk-test", emptyList())
         assertEquals(expected, p.defaultModel)
         assertNull(s.roles.value.main)
+        assertTrue("预设默认兜底也算实际主模型,门卫不能只认显式选择", s.hasEffectiveMain())
         val cfg = s.configFor(ModelRole.Main)!!
         assertEquals(expected, cfg.model)
         assertEquals(p.id, cfg.providerId)
@@ -1034,6 +1035,7 @@ class ProviderStoreTest {
         val p = s.connect("OpenRouter", ProviderConfig.Kind.OpenAiCompat, "https://openrouter.ai/api/v1", "sk-test", emptyList())
         assertNull(p.defaultModel)
         assertNull(s.configFor(ModelRole.Main))
+        assertFalse(s.hasEffectiveMain())
         assertNull(s.modelFor(ModelRole.Main))
         assertTrue(built.isEmpty())
     }

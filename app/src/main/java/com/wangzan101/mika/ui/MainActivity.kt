@@ -72,6 +72,7 @@ import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.settings.ProviderStore
+import com.wangzan101.mika.settings.hasEffectiveMain
 import com.wangzan101.mika.settings.SystemStatusMonitor
 import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.ui.components.KeyboardDismissArea
@@ -593,7 +594,10 @@ private fun MikaRoot(
     var sourceLegacyText by rememberSaveable { mutableStateOf<String?>(null) }
     val status by monitor.status.collectAsState()
     val roles by store.roles.collectAsState()
-    val hasMain = roles.hasMain
+    val providers by store.providers.collectAsState()
+    val configs by store.configs.collectAsState()
+    // 门卫认实际能用的主模型(显式选择或预设默认兜底),不是只认显式选择;providers/configs 是重算的触发条件
+    val hasMain = remember(providers, configs, roles) { store.hasEffectiveMain() }
     val check = Prerequisites.check(status, hasMain)
     val app = context.applicationContext as MikaApp
     val personasOn = FeatureFlags.get(context).persona()
@@ -745,7 +749,7 @@ private fun MikaRoot(
     // 第一次打开:欢迎 → 配置模型 → 手机操作;配过模型的跳过前两步,手机操作已就绪或看过引导的跳过最后一步
     val onboardingState = remember { OnboardingState(context) }
     fun onboardingInputs() = Onboarding.Inputs(
-        hasMainModel = store.roles.value.hasMain,
+        hasMainModel = store.hasEffectiveMain(),
         modelSetupDone = onboardingState.modelSetupDone(),
         phoneNeeded = status.builtinShell != BuiltinShellStatus.Running && status.sdkInt >= Prerequisites.MIN_SDK,
         phoneGuideSeen = phoneSetup.guideSeen(),

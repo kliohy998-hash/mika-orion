@@ -264,12 +264,17 @@ data class ModelSetupUi(
     val speechTesting: String? = null,
     /** 通话「想」单独保存的主选和备援,不属于全局用途。 */
     val thinkConfigIds: Set<String> = emptySet(),
+    /**
+     * Orion: 实际能用的主模型(见 [com.wangzan101.mika.settings.hasEffectiveMain]);由 ViewModel 快照时从存储算好。
+     * 预设默认模型/手填默认模型存下但没显式选主模型时也为 true,直接构造的 UI 状态默认 false、只认显式选择。
+     */
+    val hasEffectiveMain: Boolean = false,
 ) {
     /** 还没有服务商时表单总是展开。 */
     val showForm: Boolean get() = formOpen || providers.isEmpty()
 
-    /** 选好了主模型就能「下一步」。 */
-    val canNext: Boolean get() = roles.hasMain
+    /** 选好了主模型就能「下一步」;实际能用的默认主模型也算,不逼用户再手选一次。 */
+    val canNext: Boolean get() = roles.hasMain || hasEffectiveMain
 
     /** 这个用途实际用的配置(「用主模型」时是主模型的;组时是排在最前的启用成员)。 */
     fun configFor(role: ModelRole): ProviderConfig? =

@@ -64,7 +64,7 @@
     <string name="explain_a11y_restricted_off_body">If Android blocks you from turning on Orion, open Orion’s app info and choose “Allow restricted settings” from the menu if that option is available. Then return to Accessibility and turn on Orion.</string>
     <string name="explain_a11y_restricted_body">Android may block accessibility for apps installed outside an app store until restricted settings are allowed. Open Orion’s app info, open its menu, and choose “Allow restricted settings” if it is available. Then turn Orion off and on again under Accessibility.</string>
     <string name="explain_no_model">Add a model</string>
-    <string name="explain_no_model_body">Orion needs a large language model with tool calling to think and act. Just enter the provider’s URL, the model name and an API key.</string>
+    <string name="explain_no_model_body">Orion needs a large language model with tool calling to think and act. An adult can sign in with a ChatGPT, xAI or OpenRouter account — no API key to type — use a self-hosted model server, or enter an API key for another provider. Live chat still needs an eligible provider account, subscription, balance or endpoint.</string>
     <string name="explain_focus">Android 14 or later recommended</string>
     <string name="explain_focus_body">On Android 12–13, background work may affect focus on your screen: when Orion opens an app or scrolls on the virtual screen, the field you’re typing in may briefly lose focus and need another tap. From Android 14 the virtual screen has its own focus. This phone runs Android %1$s; tasks still work normally.</string>
     <string name="explain_notif">Allow notifications</string>
