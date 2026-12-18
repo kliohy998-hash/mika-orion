@@ -74,7 +74,7 @@ class ShareExporter(private val context: Context) {
             throw e
         }
         val actual = displayName(uri) ?: name
-        return SharedFile(actual, size, "Download/Mika/$actual", uri.toString(), digest.digest().joinToString("") { "%02x".format(it) })
+        return SharedFile(actual, size, "Download/Orion/$actual", uri.toString(), digest.digest().joinToString("") { "%02x".format(it) })
     }
 
     /**

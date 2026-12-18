@@ -50,11 +50,11 @@ class McpDeskTools(
     private val names = listOf(SEND, READ, FILE)
 
     override fun definitions(): JsonArray = buildJsonArray {
-        add(tool(SEND, "Pass what the user wants to Mika, the assistant on their phone, in the user's own words — Mika " +
+        add(tool(SEND, "Pass what the user wants to Orion, the assistant on their phone, in the user's own words — Mika " +
             "itself decides what to do and how: answer, start work on the phone (apps, web, files, code), or follow up on work in " +
             "progress. Send the message as the user said it; do not expand it or add requirements, limits, report formats, " +
-            "steps or rules: Mika handles all of that itself. " +
-            "Answering Mika's question, adding a requirement or telling it to stop are all just another message. Returns once " +
+            "steps or rules: Orion handles all of that itself. " +
+            "Answering Orion's question, adding a requirement or telling it to stop are all just another message. Returns once " +
             "Mika has replied, or earlier with replying=true if that takes a while (then follow with $READ): what is new in " +
             "the conversation, written out, and a cursor for $READ. Show Mika's words to the user as they are.", readOnly = false) {
             putJsonObject("text") { put("type", "string"); put("description", "The user's message as they said it, not expanded, plus any material from your chat that Mika cannot see.") }

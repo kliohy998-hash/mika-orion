@@ -150,6 +150,12 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
 
         /** App 启动时调:安卓 12 及以前选了语言时,把进程的默认 Locale(日期、数字的格式)也换成它。 */
         fun applyDefaultLocale(context: Context) {
+            // Orion: na primeira abertura, sem idioma salvo nem prompt anterior, o padrao e portugues (pt).
+            // Depois disso vale a escolha do usuario (inclusive "seguir o sistema", que o set() marca como prompted).
+            if (!hasPrompted(context) && current(context) == System) {
+                set(context, Portuguese)
+                return
+            }
             if (systemManaged) return
             val locales = legacyLocales(context) ?: Resources.getSystem().configuration.locales
             Locale.setDefault(locales[0])

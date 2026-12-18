@@ -83,7 +83,7 @@ android {
         // 真机验收时并排安装,保留发行版和用户数据;默认构建标识不变。
         if (providers.gradleProperty("devInstall").isPresent) getByName("debug") {
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Mika Dev")
+            resValue("string", "app_name", "Orion")
         }
         // 看流畅度用的包:和发布版一样不可调试(调试包不做预先编译,界面慢好几倍,手感不作数),
         // 用本机调试签名,能直接覆盖调试包、保留数据;可被性能工具采样。./gradlew :app:assemblePerf
@@ -95,7 +95,7 @@ android {
             // 真机比较滑动手感也用优化包,仍覆盖 .dev 测试版并保留它的数据。
             if (providers.gradleProperty("devInstall").isPresent) {
                 applicationIdSuffix = ".dev"
-                resValue("string", "app_name", "Mika Dev")
+                resValue("string", "app_name", "Orion")
             }
         }
         // 本地日志检查包：并排安装，允许 adb run-as，首次启动即记录详细 Trace。
@@ -105,7 +105,7 @@ android {
             versionNameSuffix = "-logs"
             isDebuggable = true
             isProfileable = false
-            resValue("string", "app_name", "Mika Logs")
+            resValue("string", "app_name", "Orion Logs")
             buildConfigField("boolean", "ADB_LOGS", "true")
             matchingFallbacks += "release"
         }
@@ -209,7 +209,7 @@ val signReleaseApks by tasks.registering {
     val apksigner = android.sdkDirectory.resolve("build-tools/${android.buildToolsVersion}/apksigner")
     doLast {
         val out = dir.get().asFile
-        mapOf("universal" to "Mika-v$version.apk", "arm64-v8a" to "Mika-v$version-arm64.apk").forEach { (abi, name) ->
+        mapOf("universal" to "Orion-v$version.apk", "arm64-v8a" to "Orion-v$version-arm64.apk").forEach { (abi, name) ->
             val signed = out.resolve(name)
             val process = ProcessBuilder(
                 apksigner.path, "sign",

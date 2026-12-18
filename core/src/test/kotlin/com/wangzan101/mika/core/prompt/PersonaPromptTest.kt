@@ -190,9 +190,9 @@ class PersonaPromptTest {
 
     /** 称呼进围栏外的身份句,只留名字里该有的字符;空的、清洗后空的都是默认的 Mika。 */
     @Test fun nicknameKeepsOnlyNameCharacters() {
-        assertEquals("Mika", PersonaPrompt.nickname(null))
-        assertEquals("Mika", PersonaPrompt.nickname("   "))
-        assertEquals("Mika", PersonaPrompt.nickname("<>{}\"&"))
+        assertEquals("Orion", PersonaPrompt.nickname(null))
+        assertEquals("Orion", PersonaPrompt.nickname("   "))
+        assertEquals("Orion", PersonaPrompt.nickname("<>{}\"&"))
         assertEquals("Kaguya", PersonaPrompt.nickname("  Kaguya \n"))
         assertEquals("辉夜", PersonaPrompt.nickname("辉夜"))
         assertEquals("小 管家", PersonaPrompt.nickname("小\t\n 管家"))
@@ -220,8 +220,8 @@ class PersonaPromptTest {
 
     /** 称呼是默认的 Mika 时身份和人格层逐字节不变;改了以后身份句和固定头用新名字,并多一段「Mika 是 App 的名字」。 */
     @Test fun nicknameReplacesTheNameInTheFixedTextAndExplainsTheAppName() {
-        assertEquals(SystemPrompt.identity(), SystemPrompt.identity("Mika"))
-        assertEquals(PersonaPrompt.layer("P", "短一点。"), PersonaPrompt.layer("P", "短一点。", assistant = "Mika"))
+        assertEquals(SystemPrompt.identity(), SystemPrompt.identity("Orion"))
+        assertEquals(PersonaPrompt.layer("P", "短一点。"), PersonaPrompt.layer("P", "短一点。", assistant = "Orion"))
         assertFalse(SystemPrompt.identity().contains("{{"))
         assertFalse(SystemPrompt.identity().contains("Mika is the name of the app"))
 
