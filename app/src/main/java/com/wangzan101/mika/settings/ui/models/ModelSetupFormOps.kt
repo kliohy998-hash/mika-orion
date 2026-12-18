@@ -117,9 +117,12 @@ fun ModelSetupViewModel.testAndSave(stay: Boolean = false) {
     testJob = scope.launch {
         val baseUrl = Provider.cleanBaseUrl(f.baseUrl) ?: f.baseUrl.trim()
         val typed = f.typedModel
-        // Orion: 没手填模型名时用这家预设的默认模型继续(列不出模型也拿它试调用),不用逼用户手填
-        val probeTarget = typed.ifEmpty { f.defaultModel.orEmpty() }
         val listed = listSafely { store.listModels(f.kind, baseUrl, key.ifEmpty { null }, f.sessionHeader) }
+        // Orion: 没手填模型名时用这家预设的默认模型继续,不用逼用户手填;但先看列模型的结果:
+        // 列得出(哪怕为空)或服务商不支持列表时才拿默认模型试调用,Auth/Quota/Network 等失败照旧停下报原因,不拿默认模型绕过失败。
+        val listingAllowsDefault = listed is ModelListResult.Ok ||
+            (listed is ModelListResult.Failed && listed.reason == ListFailure.NotSupported)
+        val probeTarget = typed.ifEmpty { if (listingAllowsDefault) f.defaultModel.orEmpty() else "" }
         val models = (listed as? ModelListResult.Ok)?.models.orEmpty()
         val fromCatalog = (listed as? ModelListResult.Ok)?.fromCatalog == true
         if (models.isNotEmpty()) progress { TestProgress(listed = models.size, fromCatalog = fromCatalog) }

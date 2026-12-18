@@ -71,8 +71,14 @@ internal fun ProviderStore.dropMainFromFallbacks() {
 }
 
 /** [providerId] 下的 [model] 是不是当前主模型(备援手填时挡下用,MK-1 D1)。 */
-fun ProviderStore.isMainModel(providerId: String, model: String): Boolean =
-    configFor(ModelRole.Main)?.let { it.providerId == providerId && it.model == model } == true
+fun ProviderStore.isMainModel(providerId: String, model: String): Boolean {
+    // Orion: 只认用户明说选的主模型(具体配置或组的第一个启用成员),不认没选时 configFor 的默认模型退路;
+    // 否则 verifyMain 会以为默认模型已是主模型而跳过试调用。
+    val id = _roles.value.resolveConfig(ModelRole.Main)
+        ?: _roles.value.resolveGroup(ModelRole.Main)?.let(::group)?.enabledMembers?.firstOrNull()?.configId
+        ?: return false
+    return configById(id)?.let { it.providerId == providerId && it.model == model } == true
+}
 
 /**
  * 改指定角色备援链的第 [slot] 位: [configId] 为 null 是撤掉这一位(后面的往前补);

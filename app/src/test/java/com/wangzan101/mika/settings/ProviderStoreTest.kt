@@ -1627,7 +1627,7 @@ class ProviderStoreTest {
         val sent = setups.map { it.headers["x-test-session"] }
         assertEquals(listOf(a.id, a.id, ModelSession.of("conv-b").id), sent)
         assertTrue(sent[0] != sent[2])
-        assertTrue(setups.all { it.headers["User-Agent"] == "Mika/1.2.3" })
+        assertTrue(setups.all { it.headers["User-Agent"] == "Orion/1.2.3" })
     }
 
     /** 列表把模型指到 Responses 的(同一服务商下只说这一种协议的模型):走真的 Responses 适配器,照样带客户端标识和会话号。 */
@@ -1660,7 +1660,7 @@ class ProviderStoreTest {
         val p = connected(s)
         s.use(ModelRole.Main, p.id, "m1", none)
         s.modelFor(ModelRole.Main, ModelSession.of("conv-a"))
-        assertEquals(mapOf("User-Agent" to "Mika/1.2.3"), setups.single().headers)
+        assertEquals(mapOf("User-Agent" to "Orion/1.2.3"), setups.single().headers)
     }
 
     /** 会话头随服务商存下;旧版本存下的(没有这一项)按地址对得上的预设补上,预设的地址就会带。 */

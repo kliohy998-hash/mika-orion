@@ -210,7 +210,7 @@ class CallPolicyTest {
 
     @Test fun spokenGreetingUsesEnglishFallbackForNonChineseLocale() {
         val enGreeting = CallPolicy.spokenGreeting(CallPolicy.DEFAULT_GREETING, hasTask = true, languageTag = "en")
-        assertTrue(enGreeting.contains("Hello, I'm Mika"))
+        assertTrue(enGreeting.contains("Hello, I'm Orion"))
         val zhGreeting = CallPolicy.spokenGreeting(CallPolicy.DEFAULT_GREETING, hasTask = true, languageTag = "zh-CN")
         assertEquals(CallPolicy.TASK_GREETING, zhGreeting)
     }
