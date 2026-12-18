@@ -72,7 +72,6 @@ class SettingsScreenTest {
                 memorySummary = com.wangzan101.mika.memory.ui.MemorySummary(memories = 12, skills = 3),
                 onOpenMemory = { opened += "memory" }, onOpenSkills = { opened += "skills" },
                 onOpenAdvanced = { opened += "advanced" },
-                versionName = "0.1.0", onOpenAbout = { opened += "about" },
             )
         }
     }
@@ -94,8 +93,8 @@ class SettingsScreenTest {
         // 首页不写组名(「模型」只剩那一行本身),也没有自动归档和保存操作截图
         compose.onAllNodesWithText("模型").assertCountEquals(1)
         for (gone in listOf("能力", "远程", "偏好", "系统", "数据与隐私", "自动归档对话", "保存操作截图")) compose.onAllNodesWithText(gone).assertCountEquals(0)
-        // 首页只显示模型、手机操作、权限和版本等常用状态;通知开没开在权限页
-        for (v in listOf("DeepSeek", "可用", "0.1.0")) {
+        // 首页只显示模型、手机操作、权限等常用状态;通知开没开在权限页
+        for (v in listOf("DeepSeek", "可用")) {
             scrollTo(v)
             compose.onNodeWithText(v).assertIsDisplayed()
         }
@@ -109,7 +108,6 @@ class SettingsScreenTest {
                 onOpenMessagingChannels = {}, onOpenProactive = {},
                 capsuleMode = CapsuleMode.Always, onOpenCapsule = {},
                 onOpenBackup = {}, onOpenPersonas = {}, onOpenAdvanced = {},
-                versionName = "0.1.0", onOpenAbout = {},
             )
         }
         val staticCopy = listOf(
@@ -131,7 +129,7 @@ class SettingsScreenTest {
             "扩展、网络、运行环境与维护",
         )
         for (text in staticCopy) compose.onAllNodesWithText(text).assertCountEquals(0)
-        for (value in listOf("DeepSeek", "可用", "0.1.0")) {
+        for (value in listOf("DeepSeek", "可用")) {
             scrollTo(value)
             compose.onNodeWithText(value).assertIsDisplayed()
         }
@@ -143,16 +141,16 @@ class SettingsScreenTest {
         home(opened = opened)
         // 首页:能力、远程、偏好、系统;定时任务、文件这些打开来做事的在侧栏
         // 技能在「能力」末尾(MCP 服务器后面),记忆在「偏好」里人格下面;连接电脑在「远程」里接在消息渠道后面;通知在权限页,首页没有这一行
-        for (t in listOf("模型", "手机操作", "读取通知", "MCP 服务器", "技能", "消息渠道", "连接电脑", "悬浮胶囊", "语言与外观", "记忆", "高级", "关于 Mika")) {
+        for (t in listOf("模型", "手机操作", "读取通知", "MCP 服务器", "技能", "消息渠道", "连接电脑", "悬浮胶囊", "语言与外观", "记忆", "高级")) {
             homeRow(t).performClick()
         }
-        assertEquals(listOf("models", "phone", "proactive", "mcp", "skills", "messaging", "computer", "capsule", "language", "memory", "advanced", "about"), opened)
+        assertEquals(listOf("models", "phone", "proactive", "mcp", "skills", "messaging", "computer", "capsule", "language", "memory", "advanced"), opened)
         compose.onAllNodesWithTag("settings-notifications").assertCountEquals(0)
         // 技能写有几个,记忆写有几条
         compose.onNodeWithText("3 个").assertExists()
         compose.onNodeWithText("12 条").assertExists()
         // 应用访问在手机操作页里,首页不再单列
-        for (t in listOf("定时任务", "文件", "小应用", "记忆与技能", "常用任务", "应用访问", "任务运行")) compose.onAllNodesWithText(t).assertCountEquals(0)
+        for (t in listOf("定时任务", "文件", "小应用", "记忆与技能", "常用任务", "应用访问", "任务运行", "关于 Mika", "关于 Orion", "0.1.0")) compose.onAllNodesWithText(t).assertCountEquals(0)
     }
 
     /** 高级只留两组:扩展(插件、运行环境)和其他(网络代理、开发者选项),各行打开原来的子页;兼容性自检和脚本建定时任务不在这里。 */
